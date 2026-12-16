@@ -90,6 +90,13 @@ Solar System and a primer on transformers). Add your own PDFs in the sidebar.
 docker build -t folio . && docker run -p 8501:8501 folio    # then open http://localhost:8501
 ```
 
+### Deploy your own copy
+
+Fork the repository, then on [share.streamlit.io](https://share.streamlit.io) choose
+**Create app → Deploy a public app from GitHub** with main file `app/streamlit_app.py`.
+`requirements.txt` holds only the CPU dependencies (no PyTorch), so the app builds in about
+two minutes and answers in tens of milliseconds on the free tier.
+
 ### Command line
 
 ```bash

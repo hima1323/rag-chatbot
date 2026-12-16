@@ -1,0 +1,170 @@
+"""Reproducible experiment suites behind ``ragchat eval``.
+
+``offline`` runs anywhere in about a minute (no downloads). ``neural`` downloads
+``BAAI/bge-small-en-v1.5``, ``cross-encoder/ms-marco-MiniLM-L-6-v2`` and
+``Qwen/Qwen2.5-1.5B-Instruct`` from the Hugging Face Hub (≈ 3.5 GB; a GPU is recommended).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+from collections.abc import Callable
+from dataclasses import replace
+from pathlib import Path
+from typing import Any
+
+from ragchat.config import RAGConfig
+from ragchat.evaluation import QAItem, Report, evaluate, lexical_support, load_qa, markdown_table
+from ragchat.pipeline import RAGPipeline
+
+log = logging.getLogger(__name__)
+
+RETRIEVAL_COLS = ["hit@1", "hit@4", "mrr", "latency_ms_p50"]
+ANSWER_COLS = ["answer_acc", "citation_acc", "faithfulness", "abstain_acc", "false_abstain"]
+
+BASE = RAGConfig(embedder="wordllama", generator="extractive")
+
+OFFLINE_RETRIEVAL: dict[str, RAGConfig] = {
+    "BM25 only": replace(BASE, mode="bm25", reranker="none"),
+    "Dense, LSA (corpus-fitted)": replace(BASE, embedder="lsa", mode="dense", reranker="none"),
+    "Dense, WordLlama": replace(BASE, mode="dense", reranker="none"),
+    "Hybrid (RRF)": replace(BASE, mode="hybrid", fusion="rrf", reranker="none"),
+    "Hybrid (weighted)": replace(BASE, mode="hybrid", fusion="weighted", reranker="none"),
+    "Hybrid (RRF) + lexical rerank": replace(BASE, reranker="lexical"),
+    "Hybrid (RRF) + sentence rerank (default)": BASE,
+}
+
+OFFLINE_ANSWER: dict[str, RAGConfig] = {
+    "Fallback: LSA + BM25, extractive": replace(BASE, embedder="lsa", reranker="none"),
+    "Default: WordLlama hybrid + sentence rerank, extractive": BASE,
+}
+
+NEURAL = RAGConfig.neural()
+NEURAL_SUITE: dict[str, RAGConfig] = {
+    "Dense, bge-small": replace(NEURAL, mode="dense", reranker="none"),
+    "Hybrid (RRF), bge-small": replace(NEURAL, reranker="none"),
+    "Hybrid + cross-encoder, Qwen2.5-1.5B": NEURAL,
+}
+
+CHUNK_GRID = [(s, n) for s in ("fixed", "sentence", "recursive") for n in (60, 120, 200)]
+
+
+def _run(
+    configs: dict[str, RAGConfig],
+    docs: str,
+    qa: dict[str, list[QAItem]],
+    answer: bool,
+    judge: Callable[[str, str], bool],
+) -> dict[str, list[Report]]:
+    out: dict[str, list[Report]] = {name: [] for name in qa}
+    for cfg_name, cfg in configs.items():
+        log.warning("running %s", cfg_name)
+        pipe = RAGPipeline(cfg).index_paths([docs])
+        for qa_name, items in qa.items():
+            out[qa_name].append(evaluate(pipe, items, cfg_name, judge=judge, answer=answer))
+    return out
+
+
+THRESHOLDS = (0.0, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4)
+
+
+def abstention_sweep(docs: str, items: list[QAItem], config: RAGConfig = BASE) -> list[Report]:
+    """How the decline threshold trades correct refusals against wrongly refused questions.
+
+    The pipeline declines when the best query-sentence similarity is below the threshold.
+    """
+    pipe = RAGPipeline(replace(config, abstain_threshold=0.0)).index_paths([docs])
+    rel = [(it.answerable, pipe.ask(it.question).relevance) for it in items]
+    ans = [r for a, r in rel if a]
+    una = [r for a, r in rel if not a]
+    reports = []
+    for t in THRESHOLDS:
+        declined_ok = sum(r < t for r in una) / max(1, len(una))
+        declined_bad = sum(r < t for r in ans) / max(1, len(ans))
+        name = f"{t:.2f}" + (" (default)" if t == 0.25 else "")
+        reports.append(
+            Report(
+                name,
+                {
+                    "n_answerable": float(len(ans)),
+                    "abstain_acc": declined_ok,
+                    "false_abstain": declined_bad,
+                },
+            )
+        )
+    return reports
+
+
+def run_suite(
+    suite: str, docs: str, qa_paths: list[str], judge: Callable[[str, str], bool]
+) -> dict[str, Any]:
+    qa = {Path(p).stem: load_qa(p) for p in qa_paths}
+    results: dict[str, Any] = {}
+    if suite in ("offline", "all"):
+        results["retrieval"] = _run(OFFLINE_RETRIEVAL, docs, qa, answer=False, judge=judge)
+        results["answers"] = _run(OFFLINE_ANSWER, docs, qa, answer=True, judge=judge)
+        chunk_cfgs = {
+            f"{s}, {n} words": replace(BASE, chunk_strategy=s, chunk_size=n, chunk_overlap=n // 4)
+            for s, n in CHUNK_GRID
+        }
+        results["chunking"] = _run(chunk_cfgs, docs, qa, answer=False, judge=judge)
+        everything = [it for items in qa.values() for it in items]
+        results["abstention"] = {"all questions": abstention_sweep(docs, everything)}
+    if suite in ("neural", "all"):
+        results["neural"] = _run(NEURAL_SUITE, docs, qa, answer=True, judge=judge)
+    return results
+
+
+def write_results(results: dict[str, Any], out_dir: str | Path, suite: str) -> Path:
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    md: list[str] = [
+        f"# Evaluation results ({suite} suite)\n",
+        "Generated by `ragchat eval`. Do not edit by hand.\n",
+    ]
+    titles = {
+        "retrieval": "Retrieval",
+        "answers": "End-to-end answers",
+        "chunking": "Chunking strategies",
+        "neural": "Neural models",
+        "abstention": "Decline threshold",
+    }
+    for section, by_qa in results.items():
+        if section == "abstention":
+            cols = ["abstain_acc", "false_abstain"]
+        elif section in ("retrieval", "chunking"):
+            cols = RETRIEVAL_COLS
+        else:
+            cols = RETRIEVAL_COLS[:3] + ANSWER_COLS + ["latency_ms_p50"]
+        for qa_name, reports in by_qa.items():
+            n = int(reports[0].metrics["n_answerable"]) if reports else 0
+            md.append(f"\n## {titles.get(section, section)}: `{qa_name}` ({n} answerable)\n")
+            md.append(markdown_table(reports, cols))
+            md.append("")
+    md_path = out / f"{suite}.md"
+    md_path.write_text("\n".join(md) + "\n")
+    (out / f"{suite}.json").write_text(
+        json.dumps(
+            {
+                s: {q: [r.to_dict() for r in rs] for q, rs in by.items()}
+                for s, by in results.items()
+            },
+            indent=1,
+        )
+    )
+    return md_path
+
+
+def main(args: argparse.Namespace) -> int:
+    judge: Callable[[str, str], bool] = lexical_support
+    if args.nli:
+        from ragchat.evaluation import NLIJudge
+
+        judge = NLIJudge()
+    results = run_suite(args.suite, args.docs, list(args.qa), judge)
+    path = write_results(results, args.out, args.suite)
+    print(path.read_text())
+    print(f"Wrote {path} and {path.with_suffix('.json')}")
+    return 0

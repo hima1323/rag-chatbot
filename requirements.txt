@@ -1,0 +1,6 @@
+# Light install used by Streamlit Community Cloud: no PyTorch, no model downloads.
+numpy>=1.24
+pypdf>=4.0
+wordllama>=0.4
+streamlit>=1.36
+pypdfium2>=4.0

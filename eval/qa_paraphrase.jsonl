@@ -1,0 +1,28 @@
+{"id": "pp-01", "question": "When I join, how long until I'm no longer a trial hire?", "doc": "northwind_handbook.pdf", "page": 1, "answer": ["six months"]}
+{"id": "pp-02", "question": "If I quit in my first weeks, how much warning do I have to give?", "doc": "northwind_handbook.pdf", "page": 1, "answer": ["two weeks"]}
+{"id": "pp-03", "question": "Between which times should everybody be available on weekdays?", "doc": "northwind_handbook.pdf", "page": 2, "answer": ["10:00"]}
+{"id": "pp-04", "question": "Is there a budget for buying a desk and chair for working from home?", "doc": "northwind_handbook.pdf", "page": 2, "answer": ["600 euros"]}
+{"id": "pp-05", "question": "Can I spend a few weeks working from my family's place in another country?", "doc": "northwind_handbook.pdf", "page": 2, "answer": ["30 working days"]}
+{"id": "pp-06", "question": "How much vacation do I get per year?", "doc": "northwind_handbook.pdf", "page": 3, "answer": ["26 days"]}
+{"id": "pp-07", "question": "What happens to holiday I didn't take by the end of the year?", "doc": "northwind_handbook.pdf", "page": 3, "answer": ["five|31 March"]}
+{"id": "pp-08", "question": "I'm unwell today. Who do I tell and by when?", "doc": "northwind_handbook.pdf", "page": 3, "answer": ["10:00"]}
+{"id": "pp-09", "question": "How much time off do new mothers get after giving birth?", "doc": "northwind_handbook.pdf", "page": 3, "answer": ["26 weeks"]}
+{"id": "pp-10", "question": "How much can I spend on food per day on a business trip in Europe?", "doc": "northwind_handbook.pdf", "page": 4, "answer": ["45 euros"]}
+{"id": "pp-11", "question": "Do I need to keep receipts for small purchases?", "doc": "northwind_handbook.pdf", "page": 4, "answer": ["25 euros"]}
+{"id": "pp-12", "question": "Is there money for training courses and conferences?", "doc": "northwind_handbook.pdf", "page": 4, "answer": ["1,200 euros"]}
+{"id": "pp-13", "question": "How soon does my computer screen have to lock when I walk away?", "doc": "northwind_handbook.pdf", "page": 5, "answer": ["five minutes"]}
+{"id": "pp-14", "question": "Can I paste client information into ChatGPT?", "doc": "northwind_handbook.pdf", "page": 5, "answer": ["Beacon"]}
+{"id": "pp-15", "question": "How hot does it get at the centre of our star?", "doc": "solar_system_guide.pdf", "page": 1, "answer": ["15 million"]}
+{"id": "pp-16", "question": "Which world is nearest to the Sun?", "doc": "solar_system_guide.pdf", "page": 1, "answer": ["Mercury"]}
+{"id": "pp-17", "question": "On which planet is a single rotation longer than an orbit?", "doc": "solar_system_guide.pdf", "page": 2, "answer": ["Venus"]}
+{"id": "pp-18", "question": "Why is Mars red?", "doc": "solar_system_guide.pdf", "page": 2, "answer": ["iron oxide|rust"]}
+{"id": "pp-19", "question": "How old is Jupiter's giant storm?", "doc": "solar_system_guide.pdf", "page": 3, "answer": ["350 years"]}
+{"id": "pp-20", "question": "Which planet would float in a big enough bath?", "doc": "solar_system_guide.pdf", "page": 3, "answer": ["Saturn"]}
+{"id": "pp-21", "question": "Which planet was predicted with maths before anyone saw it?", "doc": "solar_system_guide.pdf", "page": 4, "answer": ["Neptune"]}
+{"id": "pp-22", "question": "What did the probe that visited Pluto in 2015 find?", "doc": "solar_system_guide.pdf", "page": 4, "answer": ["Sputnik Planitia|heart"]}
+{"id": "pp-23", "question": "What was wrong with RNNs that motivated the new architecture?", "doc": "transformers_primer.pdf", "page": 1, "answer": ["parallel"]}
+{"id": "pp-24", "question": "How does the model know the order of words?", "doc": "transformers_primer.pdf", "page": 2, "answer": ["positional"]}
+{"id": "pp-25", "question": "How many layers are stacked in the encoder?", "doc": "transformers_primer.pdf", "page": 2, "answer": ["6"]}
+{"id": "pp-26", "question": "How do GPT-style models stop a token from seeing the future?", "doc": "transformers_primer.pdf", "page": 3, "answer": ["causal"]}
+{"id": "pp-27", "question": "What makes FlashAttention faster?", "doc": "transformers_primer.pdf", "page": 3, "answer": ["tiles|memory"]}
+{"id": "pp-28", "question": "Why give a language model documents to read instead of fine-tuning it?", "doc": "transformers_primer.pdf", "page": 4, "answer": ["without retraining"]}

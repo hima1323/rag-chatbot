@@ -1,0 +1,54 @@
+"""Drive the Streamlit app headlessly with AppTest."""
+
+from pathlib import Path
+
+import pytest
+
+pytest.importorskip("streamlit")
+from streamlit.testing.v1 import AppTest
+
+APP = str(Path(__file__).resolve().parents[1] / "app" / "streamlit_app.py")
+
+
+def _app() -> AppTest:
+    at = AppTest.from_file(APP, default_timeout=60)
+    at.run()
+    assert not at.exception, at.exception
+    return at
+
+
+def test_empty_state_shows_library_and_examples() -> None:
+    at = _app()
+    assert [m.value for m in at.metric] == ["3", "13", str(at.metric[2].value)]
+    assert any("probation" in b.label for b in at.button)
+
+
+def test_example_question_answers_with_citation() -> None:
+    at = _app()
+    next(b for b in at.button if "probation" in b.label).click().run()
+    assert not at.exception
+    html = " ".join(m.value for m in at.markdown)
+    assert "six months" in html and 'class="cite"' in html
+    assert "northwind_handbook.pdf" in html
+
+
+def test_chat_input_and_follow_up() -> None:
+    at = _app()
+    at.chat_input[0].set_value("How long is the probation period?").run()
+    at.chat_input[0].set_value("Can it be extended?").run()
+    assert not at.exception
+    html = " ".join(m.value for m in at.markdown)
+    assert "three months" in html and "searched for" in html
+
+
+def test_declines_unrelated_question() -> None:
+    at = _app()
+    at.chat_input[0].set_value("Who won the 2022 football World Cup?").run()
+    assert any("couldn't find that" in m.value for m in at.markdown)
+
+
+def test_no_documents_disables_chat() -> None:
+    at = _app()
+    at.toggle[0].set_value(False).run()
+    assert at.chat_input[0].disabled
+    assert any("Add a PDF" in i.value for i in at.info)

@@ -1,0 +1,59 @@
+{"id": "nw-01", "question": "How long is the probation period for new employees?", "doc": "northwind_handbook.pdf", "page": 1, "answer": ["six months"]}
+{"id": "nw-02", "question": "What is the notice period while I am still on probation?", "doc": "northwind_handbook.pdf", "page": 1, "answer": ["two weeks"]}
+{"id": "nw-03", "question": "Can probation be extended, and by how much?", "doc": "northwind_handbook.pdf", "page": 1, "answer": ["three months"]}
+{"id": "nw-04", "question": "Who should I contact with questions about the handbook?", "doc": "northwind_handbook.pdf", "page": 1, "answer": ["People Operations"]}
+{"id": "nw-05", "question": "What are the core hours?", "doc": "northwind_handbook.pdf", "page": 2, "answer": ["10:00", "15:00"]}
+{"id": "nw-06", "question": "How many days a week must hybrid staff be in the office?", "doc": "northwind_handbook.pdf", "page": 2, "answer": ["two days"]}
+{"id": "nw-07", "question": "For how many days a year can I work from abroad?", "doc": "northwind_handbook.pdf", "page": 2, "answer": ["30 working days"]}
+{"id": "nw-08", "question": "How much money do I get to set up a home office?", "doc": "northwind_handbook.pdf", "page": 2, "answer": ["600 euros"]}
+{"id": "nw-09", "question": "How many days of paid holiday do full-time staff get each year?", "doc": "northwind_handbook.pdf", "page": 3, "answer": ["26 days"]}
+{"id": "nw-10", "question": "How many unused leave days can be carried over?", "doc": "northwind_handbook.pdf", "page": 3, "answer": ["five"]}
+{"id": "nw-11", "question": "When do I need a doctor's note for sick leave?", "doc": "northwind_handbook.pdf", "page": 3, "answer": ["three consecutive days"]}
+{"id": "nw-12", "question": "How much parental leave do partners and adoptive parents receive?", "doc": "northwind_handbook.pdf", "page": 3, "answer": ["16 weeks"]}
+{"id": "nw-13", "question": "What is the name of the HR portal?", "doc": "northwind_handbook.pdf", "page": 3, "answer": ["Atlas"]}
+{"id": "nw-14", "question": "When is premium economy allowed on flights?", "doc": "northwind_handbook.pdf", "page": 4, "answer": ["six hours"]}
+{"id": "nw-15", "question": "What is the daily meal allowance in Europe when travelling?", "doc": "northwind_handbook.pdf", "page": 4, "answer": ["45 euros"]}
+{"id": "nw-16", "question": "Within how many days must expense claims be submitted?", "doc": "northwind_handbook.pdf", "page": 4, "answer": ["30 days"]}
+{"id": "nw-17", "question": "How big is the yearly learning budget?", "doc": "northwind_handbook.pdf", "page": 4, "answer": ["1,200 euros"]}
+{"id": "nw-18", "question": "How long must a password be?", "doc": "northwind_handbook.pdf", "page": 5, "answer": ["14 characters"]}
+{"id": "nw-19", "question": "What should I do if my laptop is stolen?", "doc": "northwind_handbook.pdf", "page": 5, "answer": ["4357|one hour"]}
+{"id": "nw-20", "question": "Which AI assistant am I allowed to use with customer data?", "doc": "northwind_handbook.pdf", "page": 5, "answer": ["Beacon"]}
+{"id": "ss-01", "question": "What share of the Solar System's mass is in the Sun?", "doc": "solar_system_guide.pdf", "page": 1, "answer": ["99.86"]}
+{"id": "ss-02", "question": "How long does sunlight take to reach Earth?", "doc": "solar_system_guide.pdf", "page": 1, "answer": ["8 minutes"]}
+{"id": "ss-03", "question": "What is an astronomical unit?", "doc": "solar_system_guide.pdf", "page": 1, "answer": ["150 million"]}
+{"id": "ss-04", "question": "How long is a year on Mercury?", "doc": "solar_system_guide.pdf", "page": 1, "answer": ["88"]}
+{"id": "ss-05", "question": "Which planet is the hottest, and why?", "doc": "solar_system_guide.pdf", "page": 2, "answer": ["Venus", "greenhouse"]}
+{"id": "ss-06", "question": "Why does the Moon always show the same side to us?", "doc": "solar_system_guide.pdf", "page": 2, "answer": ["tidally locked"]}
+{"id": "ss-07", "question": "How tall is Olympus Mons?", "doc": "solar_system_guide.pdf", "page": 2, "answer": ["22 kilometres"]}
+{"id": "ss-08", "question": "What are the names of the moons of Mars?", "doc": "solar_system_guide.pdf", "page": 2, "answer": ["Phobos", "Deimos"]}
+{"id": "ss-09", "question": "What is the biggest object in the asteroid belt?", "doc": "solar_system_guide.pdf", "page": 3, "answer": ["Ceres"]}
+{"id": "ss-10", "question": "Which moon is the largest in the Solar System?", "doc": "solar_system_guide.pdf", "page": 3, "answer": ["Ganymede"]}
+{"id": "ss-11", "question": "What are Saturn's rings made of?", "doc": "solar_system_guide.pdf", "page": 3, "answer": ["water ice"]}
+{"id": "ss-12", "question": "Which moon has lakes of liquid methane?", "doc": "solar_system_guide.pdf", "page": 3, "answer": ["Titan"]}
+{"id": "ss-13", "question": "Why is Uranus tilted on its side?", "doc": "solar_system_guide.pdf", "page": 4, "answer": ["collision"]}
+{"id": "ss-14", "question": "Where are the fastest winds in the Solar System?", "doc": "solar_system_guide.pdf", "page": 4, "answer": ["Neptune"]}
+{"id": "ss-15", "question": "When was Pluto reclassified as a dwarf planet?", "doc": "solar_system_guide.pdf", "page": 4, "answer": ["2006"]}
+{"id": "tf-01", "question": "Which paper introduced the Transformer?", "doc": "transformers_primer.pdf", "page": 1, "answer": ["Attention Is All You Need"]}
+{"id": "tf-02", "question": "Why are dot products divided by the square root of the key dimension?", "doc": "transformers_primer.pdf", "page": 1, "answer": ["gradients|growing large"]}
+{"id": "tf-03", "question": "How many attention heads did the base model use?", "doc": "transformers_primer.pdf", "page": 2, "answer": ["8 heads"]}
+{"id": "tf-04", "question": "What does RoPE do?", "doc": "transformers_primer.pdf", "page": 2, "answer": ["rotate"]}
+{"id": "tf-05", "question": "What is the inner dimension of the feed-forward network?", "doc": "transformers_primer.pdf", "page": 2, "answer": ["2048"]}
+{"id": "tf-06", "question": "What fraction of tokens are masked when training BERT?", "doc": "transformers_primer.pdf", "page": 3, "answer": ["15 per cent"]}
+{"id": "tf-07", "question": "How does the cost of self-attention scale with sequence length?", "doc": "transformers_primer.pdf", "page": 3, "answer": ["quadratically"]}
+{"id": "tf-08", "question": "Who proposed retrieval-augmented generation?", "doc": "transformers_primer.pdf", "page": 4, "answer": ["Lewis"]}
+{"id": "tf-09", "question": "Why is hybrid search better than keyword or vector search alone?", "doc": "transformers_primer.pdf", "page": 4, "answer": ["rare names|paraphrases"]}
+{"id": "un-01", "question": "What is the company's dress code?", "doc": null, "page": null, "answer": []}
+{"id": "un-02", "question": "How many moons does Venus have?", "doc": null, "page": null, "answer": []}
+{"id": "un-03", "question": "What is the capital of Australia?", "doc": null, "page": null, "answer": []}
+{"id": "un-04", "question": "Who won the 2022 football World Cup?", "doc": null, "page": null, "answer": []}
+{"id": "un-05", "question": "What GPU was GPT-4 trained on?", "doc": null, "page": null, "answer": []}
+{"id": "un-06", "question": "What is the starting salary for an engineer at Northwind?", "doc": null, "page": null, "answer": []}
+{"id": "un-07", "question": "How many moons does Uranus have?", "doc": null, "page": null, "answer": []}
+{"id": "un-08", "question": "Who discovered Pluto?", "doc": null, "page": null, "answer": []}
+{"id": "un-09", "question": "How many parameters does BERT have?", "doc": null, "page": null, "answer": []}
+{"id": "un-10", "question": "What is the boiling point of water at sea level?", "doc": null, "page": null, "answer": []}
+{"id": "un-11", "question": "Can you recommend a good pizza place in Delhi?", "doc": null, "page": null, "answer": []}
+{"id": "un-12", "question": "What is Northwind's share price?", "doc": null, "page": null, "answer": []}
+{"id": "un-13", "question": "When was the James Webb Space Telescope launched?", "doc": null, "page": null, "answer": []}
+{"id": "un-14", "question": "How do I bake sourdough bread?", "doc": null, "page": null, "answer": []}
+{"id": "un-15", "question": "What learning rate was used to train GPT-3?", "doc": null, "page": null, "answer": []}

@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ragchat"
+version = "1.0.0"
+description = "Retrieval-augmented chatbot that answers questions over your PDFs with page-level citations, using only free, open, local components."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Himanshu Patel" }]
+dependencies = [
+  "numpy>=1.24",
+  "pypdf>=4.0",
+  "wordllama>=0.4",
+]
+
+[project.optional-dependencies]
+app = ["streamlit>=1.36", "pypdfium2>=4.0"]
+neural = [
+  "sentence-transformers>=3.0",
+  "transformers>=4.44",
+  "torch>=2.2",
+  "faiss-cpu>=1.8",
+  "accelerate>=0.30",
+]
+dev = ["pytest>=8", "pytest-cov>=5", "ruff>=0.5", "mypy>=1.10", "reportlab>=4.0"]
+
+[project.scripts]
+ragchat = "ragchat.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003", "SIM905"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+pythonpath = ["src", "tests"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+ignore_missing_imports = true
+files = ["src/ragchat"]

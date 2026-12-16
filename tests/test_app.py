@@ -63,3 +63,14 @@ def test_conversation_can_be_downloaded() -> None:
         getattr(e, "label", "") == "Download conversation"
         for e in at.sidebar.get("download_button")
     )
+
+
+def test_upload_and_remove_a_document() -> None:
+    at = AppTest.from_file(APP, default_timeout=60)
+    at.session_state["uploads"] = {"notes.txt": b"The office plant is called Gerald."}
+    at.session_state["seen_uploads"] = set()
+    at.run()
+    at.chat_input[0].set_value("What is the office plant called?").run()
+    assert any("Gerald" in m.value for m in at.markdown)
+    at.sidebar.button(key="rm-notes.txt").click().run()
+    assert "notes.txt" not in at.session_state["uploads"]

@@ -83,7 +83,7 @@ def _init_state() -> None:
         "use_samples": True,
         "messages": [],  # {"role": ..., "content": ..., "answer": Answer | None}
         "pending": None,
-        "rejected": [],
+        "seen_uploads": set(),
     }
     for key, value in defaults.items():
         st.session_state.setdefault(key, value)
@@ -259,9 +259,12 @@ with st.sidebar:
         help="PDF, text or Markdown. Files stay in this session and are not stored.",
     )
     for f in uploaded or []:
-        if f.name not in st.session_state.uploads:
+        # Track upload ids, so a file removed below is not added back on the next rerun.
+        if f.file_id not in st.session_state.seen_uploads:
+            st.session_state.seen_uploads.add(f.file_id)
             st.session_state.uploads[f.name] = f.getvalue()
     st.toggle("Include the sample documents", key="use_samples")
+    doc_list = st.container()  # filled in once the documents are indexed
 
     st.markdown("**Answering**")
     mode_label = st.radio("Search", list(MODES), index=0, label_visibility="collapsed")
@@ -318,13 +321,13 @@ with st.spinner("Reading and indexing your documents…"):
         json.dumps(config.to_dict(), sort_keys=True), docs_key, tuple(files.items())
     )
 
-with st.sidebar:
+with doc_list:
     if pipe.documents:
         for doc in pipe.documents:
             n = sum(1 for p in pipe.pages if p.doc_id == doc)
             c1, c2 = st.columns([5, 1], vertical_alignment="center")
             c1.markdown(
-                f":material/description: {doc}  \n<span class='src-meta'>{n} page"
+                f":material/description: {html.escape(doc)}  \n<span class='src-meta'>{n} page"
                 f"{'s' if n != 1 else ''}</span>",
                 unsafe_allow_html=True,
             )

@@ -106,6 +106,11 @@ st.markdown(
   details.full summary { cursor: pointer; color: #1F5F8B; font-weight: 600; }
   details.full summary:focus-visible { outline: 2px solid #1F5F8B; outline-offset: 2px; }
   details.full .src-text { margin-top: 0.3rem; }
+  /* Example questions wrap instead of being cut off with an ellipsis on narrow screens. */
+  [data-testid="stButton"] button { height: auto; min-height: 2.5rem; }
+  [data-testid="stButton"] button * {
+    white-space: normal !important; overflow: visible !important; text-overflow: clip !important;
+  }
   .meta-line { color: #5B6573; font-size: 0.8rem; margin-top: 0.4rem; }
 </style>
 """,

@@ -135,7 +135,7 @@ def split_sentences(text: str) -> list[str]:
 
 def is_heading(sentence: str) -> bool:
     """A short line with no closing punctuation, such as "10. Security" or a title."""
-    return len(sentence.split()) < 5 and not sentence.rstrip().endswith((".", "!", "?"))
+    return len(sentence.split()) <= 8 and not sentence.rstrip().endswith((".", "!", "?", ":"))
 
 
 def count_tokens(text: str) -> int:

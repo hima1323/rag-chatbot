@@ -20,7 +20,7 @@ from collections.abc import Sequence
 from typing import Any, Protocol
 
 from ragchat.prompts import NO_ANSWER, build_messages
-from ragchat.text import split_sentences, tokenize
+from ragchat.text import is_heading, split_sentences, tokenize
 from ragchat.types import RetrievedChunk
 
 
@@ -87,7 +87,7 @@ class ExtractiveGenerator:
         if i == 0 or not _starts_with_pronoun(s) or (i - 1) in picked_ids:
             return item
         prev_src, _, prev = sentences[i - 1]
-        if prev_src != src or _is_heading(prev) or len(prev.split()) > 40:
+        if prev_src != src or is_heading(prev) or len(prev.split()) > 40:
             return item
         prev = prev.rstrip()
         end = prev[-1] if prev[-1] in ".!?" else "."
@@ -126,7 +126,7 @@ class ExtractiveGenerator:
         for i, (src, bonus, s) in enumerate(sentences):
             # Headings and titles ("10. Security") sit close to the question in meaning but
             # answer nothing, so they never become part of an answer.
-            if _is_heading(s):
+            if is_heading(s):
                 continue
             base = ((1 - w) * self._sentence_score(q_terms, idf, s) + w * semantic[i]) * bonus
             # The expected-answer-type boost reorders candidates but never decides whether
@@ -183,10 +183,6 @@ def _has_quantity(sentence: str) -> bool:
 
 
 _PRONOUN_START = frozenset("it its they their them this these those he she his her".split())
-
-
-def _is_heading(sentence: str) -> bool:
-    return len(sentence.split()) < 5 and not sentence.rstrip().endswith((".", "!", "?"))
 
 
 def _starts_with_pronoun(sentence: str) -> bool:

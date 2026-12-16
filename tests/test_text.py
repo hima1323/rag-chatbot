@@ -41,3 +41,11 @@ def test_split_sentences_keeps_list_numbers() -> None:
         "2. Probation starts now.",
         "It lasts six months.",
     ]
+
+
+def test_is_heading():
+    from ragchat.text import is_heading
+
+    assert is_heading("10. Security") and is_heading("Transformers: A Primer")
+    assert not is_heading("Ganymede is the largest moon.")
+    assert not is_heading("Full-time employees receive 26 days of paid leave per year")

@@ -25,7 +25,7 @@ from ragchat import Answer, RAGConfig, RAGPipeline, RetrievedChunk  # noqa: E402
 from ragchat.embeddings import make_embedder  # noqa: E402
 from ragchat.evidence import claims_for, find_support  # noqa: E402
 from ragchat.generators import OllamaGenerator  # noqa: E402
-from ragchat.text import tokenize  # noqa: E402
+from ragchat.text import is_heading, tokenize  # noqa: E402
 
 SAMPLE_DIR = ROOT / "data" / "sample_docs"
 REPO_URL = "https://github.com/hima1323/rag-chatbot"
@@ -75,7 +75,11 @@ st.markdown(
     background: #FFF1B8; color: #1B2430; padding: 0.05em 0.15em; border-radius: 3px;
     box-decoration-break: clone; -webkit-box-decoration-break: clone;
   }
-  .src-text .gap { color: #8A94A3; }
+  .src-text .gap { color: #6B7480; }
+  .src-text .ctx-h {
+    color: #5B6573; font-size: 0.74rem; font-weight: 600; letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
   details.full { margin-top: 0.45rem; font-size: 0.82rem; color: #4A5565; }
   details.full summary { cursor: pointer; color: #1F5F8B; font-weight: 600; }
   details.full summary:focus-visible { outline: 2px solid #1F5F8B; outline-offset: 2px; }
@@ -196,12 +200,13 @@ def excerpt_html(text: str, claims: list[str], query: str) -> tuple[str, bool]:
         parts.append('<span class="gap">… </span>')
     for i in range(lo, hi):
         sent = html.escape(ex.sentences[i])
-        parts.append(
-            f'<span class="ev">{sent}</span>'
-            if i in ex.support
-            else f'<span class="ctx">{sent}</span>'
-        )
-        parts.append(" ")
+        if i in ex.support:
+            parts.append(f'<span class="ev">{sent}</span> ')
+        elif is_heading(ex.sentences[i]):
+            # A section heading reads as a label above the quote, not as part of it.
+            parts.append(f'<span class="ctx-h">{sent}</span><br>')
+        else:
+            parts.append(f'<span class="ctx">{sent}</span> ')
     if ex.truncated_after:
         parts.append('<span class="gap">…</span>')
     return "".join(parts).strip(), ex.truncated_before or ex.truncated_after

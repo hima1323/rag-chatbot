@@ -24,7 +24,9 @@ jobs:
         run: |
           ruff check .
           ruff format --check .
+      # NumPy's type stubs change between releases; type-check against the newest one.
       - name: Type check
+        if: matrix.python-version == '3.12'
         run: mypy
       - name: Tests
         run: pytest --cov=ragchat --cov-report=term-missing

@@ -62,7 +62,8 @@ class LSAEmbedder:
         m *= self.idf
         norms = np.linalg.norm(m, axis=1, keepdims=True)
         norms[norms == 0] = 1.0
-        return m / norms
+        out: np.ndarray = m / norms
+        return out
 
     def fit(self, texts: Sequence[str]) -> LSAEmbedder:
         df: Counter[str] = Counter()

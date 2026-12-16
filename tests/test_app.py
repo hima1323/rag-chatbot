@@ -20,16 +20,18 @@ def _app() -> AppTest:
 def test_empty_state_shows_library_and_examples() -> None:
     at = _app()
     assert [m.value for m in at.metric] == ["3", "13", str(at.metric[2].value)]
-    assert any("probation" in b.label for b in at.button)
+    assert any("annual leave" in b.label for b in at.button)
 
 
 def test_example_question_answers_with_citation() -> None:
     at = _app()
-    next(b for b in at.button if "probation" in b.label).click().run()
+    next(b for b in at.button if "annual leave" in b.label).click().run()
     assert not at.exception
     html = " ".join(m.value for m in at.markdown)
-    assert "six months" in html and 'class="cite"' in html
+    assert "26 days" in html and 'class="cite"' in html
     assert "northwind_handbook.pdf" in html
+    # The source card leads with the quoted sentence and keeps the rest one click away.
+    assert 'class="ev"' in html and "26 days" in html.split('class="ev"')[1]
 
 
 def test_chat_input_and_follow_up() -> None:

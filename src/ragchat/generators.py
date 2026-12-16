@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import urllib.request
 from collections.abc import Sequence
 from typing import Any, Protocol
@@ -46,8 +47,10 @@ class ExtractiveGenerator:
         relative_cutoff: float = 0.6,
         embedder: Any = None,
         semantic_weight: float = 0.5,
+        answer_type_boost: float = 0.3,
     ) -> None:
         self.max_sentences = max_sentences
+        self.answer_type_boost = answer_type_boost
         self.min_score = min_score
         self.relative_cutoff = relative_cutoff
         # With an embedder, sentence choice blends word overlap with meaning, which matters
@@ -100,6 +103,7 @@ class ExtractiveGenerator:
         if not contexts:
             return NO_ANSWER
         q_terms = set(tokenize(question))
+        wants_number = bool(_QUANTITY_QUESTION.search(question))
         sentences = [
             (src, rank_bonus, s)
             for src, rc in enumerate(contexts, start=1)
@@ -118,28 +122,26 @@ class ExtractiveGenerator:
             sims = self.embedder.encode([s for _, _, s in sentences]) @ q_vec
             semantic = [max(0.0, float(x)) for x in sims]
         w = self.semantic_weight
-        scored = sorted(
-            (
-                ((1 - w) * self._sentence_score(q_terms, idf, s) + w * semantic[i]) * bonus,
-                i,
-                src,
-                s,
-            )
-            for i, (src, bonus, s) in enumerate(sentences)
-        )
-        scored.sort(key=lambda x: (-x[0], x[1]))
+        scored = []
+        for i, (src, bonus, s) in enumerate(sentences):
+            # Headings and titles ("10. Security") sit close to the question in meaning but
+            # answer nothing, so they never become part of an answer.
+            if _is_heading(s):
+                continue
+            base = ((1 - w) * self._sentence_score(q_terms, idf, s) + w * semantic[i]) * bonus
+            # The expected-answer-type boost reorders candidates but never decides whether
+            # to answer: that stays with the unboosted score, so abstention is unchanged.
+            boost = 1.0 + self.answer_type_boost * (wants_number and _has_quantity(s))
+            scored.append((base * boost, base, i, src, s))
+        scored.sort(key=lambda x: (-x[0], x[2]))
         picked: list[tuple[int, int, str]] = []
         seen_text: set[str] = set()
         best = scored[0][0] if scored else 0.0
-        for score, i, src, s in scored:
-            if (
-                score < self.min_score
-                or score < self.relative_cutoff * best
-                or len(picked) >= self.max_sentences
-            ):
+        for score, base, i, src, s in scored:
+            if len(picked) >= self.max_sentences or score < self.relative_cutoff * best:
                 break
             key = s.lower()
-            if key in seen_text:
+            if base < self.min_score or key in seen_text:
                 continue
             seen_text.add(key)
             picked.append((src, i, s))
@@ -159,6 +161,25 @@ class ExtractiveGenerator:
             body = s[:-1] if s and s[-1] in ".!?" else s
             parts.append(f"{body} [{src}]{end}")
         return " ".join(parts)
+
+
+# "How long / how many / how much / how tall / when / what year" questions expect a quantity,
+# so a sentence that states one is more likely to be the answer (expected answer type).
+_QUANTITY_QUESTION = re.compile(
+    r"\b(how (long|many|much|tall|high|big|large|far|old|often|deep|wide|heavy|fast)|"
+    r"when|what (year|date|time|age|percentage|size)|how soon)\b",
+    re.IGNORECASE,
+)
+_QUANTITY = re.compile(
+    r"\d|\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|"
+    r"thirty|forty|fifty|hundred|thousand|million|billion|half|once|twice|daily|weekly|"
+    r"monthly|annually|yearly)\b",
+    re.IGNORECASE,
+)
+
+
+def _has_quantity(sentence: str) -> bool:
+    return bool(_QUANTITY.search(sentence))
 
 
 _PRONOUN_START = frozenset("it its they their them this these those he she his her".split())

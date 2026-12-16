@@ -23,16 +23,17 @@ import streamlit as st  # noqa: E402
 
 from ragchat import Answer, RAGConfig, RAGPipeline, RetrievedChunk  # noqa: E402
 from ragchat.embeddings import make_embedder  # noqa: E402
+from ragchat.evidence import claims_for, find_support  # noqa: E402
 from ragchat.generators import OllamaGenerator  # noqa: E402
 from ragchat.text import tokenize  # noqa: E402
 
 SAMPLE_DIR = ROOT / "data" / "sample_docs"
 REPO_URL = "https://github.com/hima1323/rag-chatbot"
 EXAMPLES = [
-    "How long is the probation period?",
-    "Which moon is the largest in the Solar System?",
-    "Why do transformers need positional information?",
-    "How do I report a security incident?",
+    "How many days of annual leave do I get?",
+    "How tall is Olympus Mons?",
+    "How many attention heads did the original Transformer use?",
+    "What is the home-office allowance?",
 ]
 MODES = {"Hybrid (keyword + meaning)": "hybrid", "Meaning only": "dense", "Keywords only": "bm25"}
 RERANKERS = {"Sentence match": "sentence", "Off": "none", "Word overlap": "lexical"}
@@ -69,6 +70,16 @@ st.markdown(
   .src-meta { color: #5B6573; font-size: 0.8rem; }
   .src-text { font-size: 0.88rem; color: #2E3846; line-height: 1.5; margin-top: 0.35rem; }
   .src-text mark { background: #FFF1B8; color: inherit; padding: 0 0.1em; border-radius: 2px; }
+  .src-text .ctx { color: #5B6573; }
+  .src-text .ev {
+    background: #FFF1B8; color: #1B2430; padding: 0.05em 0.15em; border-radius: 3px;
+    box-decoration-break: clone; -webkit-box-decoration-break: clone;
+  }
+  .src-text .gap { color: #8A94A3; }
+  details.full { margin-top: 0.45rem; font-size: 0.82rem; color: #4A5565; }
+  details.full summary { cursor: pointer; color: #1F5F8B; font-weight: 600; }
+  details.full summary:focus-visible { outline: 2px solid #1F5F8B; outline-offset: 2px; }
+  details.full .src-text { margin-top: 0.3rem; }
   .meta-line { color: #5B6573; font-size: 0.8rem; margin-top: 0.4rem; }
 </style>
 """,
@@ -174,14 +185,49 @@ def highlight(text: str, query: str, limit: int = 700) -> str:
     return "".join(out).replace("\n\n", "<br><br>").replace("\n", " ")
 
 
-def source_card(rc: RetrievedChunk, number: int, query: str, files: dict[str, bytes]) -> None:
+def excerpt_html(text: str, claims: list[str], query: str) -> tuple[str, bool]:
+    """The supporting sentence(s) with one neighbour each side; True if text was left out."""
+    ex = find_support(text, claims, query)
+    if not ex.support:
+        return highlight(text, query, limit=320), len(text) > 320
+    lo, hi = ex.window
+    parts = []
+    if ex.truncated_before:
+        parts.append('<span class="gap">… </span>')
+    for i in range(lo, hi):
+        sent = html.escape(ex.sentences[i])
+        parts.append(
+            f'<span class="ev">{sent}</span>'
+            if i in ex.support
+            else f'<span class="ctx">{sent}</span>'
+        )
+        parts.append(" ")
+    if ex.truncated_after:
+        parts.append('<span class="gap">…</span>')
+    return "".join(parts).strip(), ex.truncated_before or ex.truncated_after
+
+
+def source_card(
+    rc: RetrievedChunk,
+    number: int,
+    query: str,
+    files: dict[str, bytes],
+    claims: list[str] | None = None,
+) -> None:
     c = rc.chunk
     pages = f"page {c.page_start}" if c.page_start == c.page_end else f"pages {c.pages}"
+    body, cut = excerpt_html(c.text, claims or [], query)
+    full = (
+        '<details class="full"><summary>Show the whole passage</summary>'
+        f'<div class="src-text">{highlight(c.text, query)}</div></details>'
+        if cut
+        else ""
+    )
     with st.container(border=True):
         st.markdown(
             f'<div class="src-head"><span class="num">{number}</span>{html.escape(c.doc_id)}</div>'
             f'<div class="src-meta">{pages}</div>'
-            f'<div class="src-text">{highlight(c.text, query)}</div>',
+            f'<div class="src-text">{body}</div>{full}',
             unsafe_allow_html=True,
         )
         data = files.get(c.doc_id)
@@ -203,7 +249,13 @@ def render_answer(answer: Answer, files: dict[str, bytes]) -> None:
         cols = st.columns(min(len(cited), 3) or 1)
         for j, i in enumerate(cited):
             with cols[j % len(cols)]:
-                source_card(answer.contexts[i - 1], i, answer.search_query, files)
+                source_card(
+                    answer.contexts[i - 1],
+                    i,
+                    answer.search_query,
+                    files,
+                    claims_for(answer.text, i),
+                )
         others = [(i, rc) for i, rc in enumerate(answer.contexts, 1) if i not in cited]
         if others:
             with st.expander(

@@ -76,3 +76,14 @@ def test_upload_and_remove_a_document() -> None:
     assert any("Gerald" in m.value for m in at.markdown)
     at.sidebar.button(key="rm-notes.txt").click().run()
     assert "notes.txt" not in at.session_state["uploads"]
+
+
+def test_library_change_under_a_running_server_reloads_it() -> None:
+    import streamlit as st
+
+    at = _app()
+    st._folio_library_stamp = "stale"  # type: ignore[attr-defined]
+    at.chat_input[0].set_value("How tall is Olympus Mons?").run()
+    assert not at.exception, at.exception
+    assert "22 kilometres" in " ".join(m.value for m in at.markdown)
+    assert st._folio_library_stamp != "stale"  # type: ignore[attr-defined]

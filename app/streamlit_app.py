@@ -21,6 +21,28 @@ if str(ROOT / "src") not in sys.path:
 
 import streamlit as st  # noqa: E402
 
+
+def _reload_library_if_changed() -> None:
+    """Re-import ``ragchat`` when its source changes under a running server.
+
+    Streamlit reruns this script after a ``git pull`` but keeps already-imported packages in
+    memory, so a new app script can meet an old library (Streamlit Community Cloud does this
+    on every push). Dropping the stale modules, and the objects cached from them, keeps the
+    two in step.
+    """
+    files = sorted((ROOT / "src" / "ragchat").glob("*.py"))
+    stamp = hashlib.sha1(b"".join(p.read_bytes() for p in files)).hexdigest()
+    seen = getattr(st, "_folio_library_stamp", None)
+    if seen is not None and seen != stamp:
+        for name in [m for m in sys.modules if m == "ragchat" or m.startswith("ragchat.")]:
+            del sys.modules[name]
+        st.cache_resource.clear()
+        st.cache_data.clear()
+    st._folio_library_stamp = stamp  # type: ignore[attr-defined]
+
+
+_reload_library_if_changed()
+
 from ragchat import Answer, RAGConfig, RAGPipeline, RetrievedChunk  # noqa: E402
 from ragchat.embeddings import make_embedder  # noqa: E402
 from ragchat.evidence import claims_for, find_support  # noqa: E402

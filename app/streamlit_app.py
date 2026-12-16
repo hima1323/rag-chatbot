@@ -227,6 +227,22 @@ def render_answer(answer: Answer, files: dict[str, bytes]) -> None:
     st.markdown(f'<div class="meta-line">{" · ".join(bits)}</div>', unsafe_allow_html=True)
 
 
+def transcript(messages: list[dict[str, object]]) -> str:
+    """The conversation as Markdown, with each answer's sources listed under it."""
+    lines = ["# Folio conversation", ""]
+    for msg in messages:
+        if msg["role"] == "user":
+            lines += [f"**You:** {msg['content']}", ""]
+            continue
+        answer = msg["answer"]
+        assert isinstance(answer, Answer)
+        lines += [f"**Folio:** {answer.text}", ""]
+        if answer.cited:
+            lines += [f"> {line}" for line in answer.sources_markdown().splitlines()]
+            lines.append("")
+    return "\n".join(lines)
+
+
 # ----------------------------------------------------------------------------- sidebar
 with st.sidebar:
     st.markdown(
@@ -263,6 +279,15 @@ with st.sidebar:
         ollama_model = "llama3.2:3b"
         if ANSWERERS[answerer_label] == "ollama":
             ollama_model = st.text_input("Ollama model", value=ollama_model)
+    if st.session_state.messages:
+        st.download_button(
+            "Download conversation",
+            data=transcript(st.session_state.messages),
+            file_name="folio-conversation.md",
+            mime="text/markdown",
+            icon=":material/download:",
+            use_container_width=True,
+        )
     if st.button("Clear conversation", icon=":material/delete_sweep:", use_container_width=True):
         st.session_state.messages = []
         st.rerun()
@@ -365,3 +390,4 @@ if question and has_docs:
         render_answer(answer, files)
     msgs.append({"role": "user", "content": question, "answer": None})
     msgs.append({"role": "assistant", "content": answer.text, "answer": answer})
+    st.rerun()  # redraw from history so the sidebar's download button includes this answer

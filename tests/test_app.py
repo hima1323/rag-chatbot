@@ -52,3 +52,14 @@ def test_no_documents_disables_chat() -> None:
     at.toggle[0].set_value(False).run()
     assert at.chat_input[0].disabled
     assert any("Add a PDF" in i.value for i in at.info)
+
+
+def test_conversation_can_be_downloaded() -> None:
+    at = _app()
+    at.chat_input[0].set_value("Which moon is the largest in the Solar System?").run()
+    assert not at.exception
+    # The download button only appears once there is something to download.
+    assert any(
+        getattr(e, "label", "") == "Download conversation"
+        for e in at.sidebar.get("download_button")
+    )

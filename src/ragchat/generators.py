@@ -68,6 +68,29 @@ class ExtractiveGenerator:
         # Favour sentences that cover the query, with a light penalty for very long ones.
         return (hit / total) / (1.0 + 0.01 * max(0, len(s_terms) - 25))
 
+    @staticmethod
+    def _with_antecedent(
+        sentences: Sequence[tuple[int, float, str]],
+        picked_ids: set[int],
+        item: tuple[int, int, str],
+    ) -> tuple[int, int, str]:
+        """Prepend the previous sentence when a quote starts with a pronoun ("It has...").
+
+        A quote like "It has the tallest volcano" means nothing alone; the sentence before it
+        in the same passage says what "it" is. Both come from the document, so the answer
+        stays faithful.
+        """
+        src, i, s = item
+        if i == 0 or not _starts_with_pronoun(s) or (i - 1) in picked_ids:
+            return item
+        prev_src, _, prev = sentences[i - 1]
+        if prev_src != src or _is_heading(prev) or len(prev.split()) > 40:
+            return item
+        prev = prev.rstrip()
+        end = prev[-1] if prev[-1] in ".!?" else "."
+        body = prev[:-1] if prev[-1] in ".!?" else prev
+        return (src, i - 1, f"{body} [{src}]{end} {s}")
+
     def generate(
         self,
         question: str,
@@ -122,6 +145,11 @@ class ExtractiveGenerator:
             picked.append((src, i, s))
         if not picked:
             return NO_ANSWER
+        picked = [
+            self._with_antecedent(sentences, picked_set, item)
+            for picked_set in [{i for _, i, _ in picked}]
+            for item in picked
+        ]
         # Keep the best sentence first, then the rest in reading order within each source.
         head, tail = picked[0], sorted(picked[1:], key=lambda x: (x[0], x[1]))
         parts = []
@@ -131,6 +159,18 @@ class ExtractiveGenerator:
             body = s[:-1] if s and s[-1] in ".!?" else s
             parts.append(f"{body} [{src}]{end}")
         return " ".join(parts)
+
+
+_PRONOUN_START = frozenset("it its they their them this these those he she his her".split())
+
+
+def _is_heading(sentence: str) -> bool:
+    return len(sentence.split()) < 5 and not sentence.rstrip().endswith((".", "!", "?"))
+
+
+def _starts_with_pronoun(sentence: str) -> bool:
+    first = sentence.split(maxsplit=1)[0].lower().strip("\"'(") if sentence.strip() else ""
+    return first in _PRONOUN_START
 
 
 class HFGenerator:

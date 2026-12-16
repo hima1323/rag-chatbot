@@ -114,3 +114,9 @@ def test_neural_preset_fields() -> None:
     cfg = RAGConfig.neural(top_k=6)
     assert cfg.embedder == "sentence-transformers" and cfg.top_k == 6
     assert RAGConfig.from_dict({**cfg.to_dict(), "unknown": 1}) == cfg
+
+
+def test_extractive_answer_keeps_what_a_pronoun_refers_to(sample_pipeline: RAGPipeline) -> None:
+    text = sample_pipeline.ask("How tall is Olympus Mons?").text
+    assert text.startswith("Mars is called the Red Planet")
+    assert text.count("[1]") == 2  # both quoted sentences carry their citation
